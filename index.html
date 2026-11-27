@@ -758,9 +758,10 @@
         // Bring this difficult word back after a few intervening questions.
         retryAt.set(w.id,completedCount+4);
       }
-      if(isMastered(w))p.difficult=false;
       p.updatedAt=Date.now();
-      progress[w.id]=p;saved();
+      progress[w.id]=p;
+      if(isMastered(w)){p.difficult=false;p.wrongStreak=0;}
+      saved();
       recentWords.push(w.id);
       recentWords=recentWords.slice(-RECENT_WINDOW);
       saveRecent();
