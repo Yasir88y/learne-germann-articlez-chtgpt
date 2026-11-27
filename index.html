@@ -403,6 +403,19 @@
     // Persist the most recently answered nouns across rounds and page reloads.
     let recentWords = (()=>{const a=stored(recentKey());return Array.isArray(a)?a.filter(x=>Number.isInteger(x)&&!!words[x]&&inDeck(words[x])).slice(-RECENT_WINDOW):[];})();
     let advanceTimer = null;
+    // On desktop, focus writing automatically. On touch devices, let the first
+    // Tab key focus the field without opening the software keyboard automatically.
+    let writingFocusPending = false;
+    function focusWritingWhenReady() {
+      const field=$("type-input");
+      if(currentMode!=="type"||!current||answered||$("writing-area").hidden||field.disabled)return;
+      const desktop=typeof window.matchMedia==="function" &&
+        window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      if(desktop){
+        field.focus({preventScroll:true});
+        writingFocusPending=false;
+      }
+    }
     function saveRecent(){try{localStorage.setItem(recentKey(),JSON.stringify(recentWords));}catch(_){}}
 
     function cancelAdvance() {
@@ -598,6 +611,7 @@
       if (completedCount >= SESSION_LIMIT) current=null;
       if(!current&&completedCount<SESSION_LIMIT&&!daily.paused&&daily.ms<DAILY_MAX)current=chooseWord();
       const finished=completedCount>=SESSION_LIMIT||daily.paused||daily.ms>=DAILY_MAX||!current;
+      if(finished)writingFocusPending=false;
       $("exercise").hidden=finished;
       $("empty").hidden=!finished;
       $("question-count").textContent=finished?completedCount+" / "+SESSION_LIMIT:(completedCount+1)+" / "+SESSION_LIMIT;
@@ -643,7 +657,10 @@
       });
       $("type-input").disabled=false;$("type-input").value="";
       document.querySelectorAll(".german-keys button").forEach(b=>{b.disabled=false;});
-      // Avoid popping up the phone keyboard before the user taps the input.
+      // Desktop: type immediately; on phones do not pop up the on-screen
+      // keyboard automatically. A physical Tab key can still enter the field.
+      writingFocusPending=currentMode==="type";
+      focusWritingWhenReady();
       saveRound();showClock();
     }
     function explain(w) {
@@ -718,6 +735,7 @@
         b.classList.toggle("wrong",!correct&&b.dataset.article===guess&&guess!==w.article);
       });
       $("type-input").disabled=true;
+      writingFocusPending=false;
       document.querySelectorAll(".german-keys button").forEach(b=>{b.disabled=true;});
       $("advance-note").textContent=correct?"Next word in 0.6s…":"Review for 3 seconds…";
       updateStats();showClock();
@@ -758,6 +776,13 @@
     document.addEventListener("visibilitychange",()=>{lastTick=Date.now();markActivity();saveDaily();showClock();});
     document.addEventListener("pointerdown",markActivity,{passive:true});
     document.addEventListener("keydown",markActivity,{passive:true});
+    document.addEventListener("keydown",event=>{
+      if(event.key!=="Tab"||event.shiftKey||event.altKey||event.ctrlKey||event.metaKey||
+        !writingFocusPending||currentMode!=="type"||answered||!current||$("writing-area").hidden)return;
+      event.preventDefault();
+      $("type-input").focus({preventScroll:true});
+      writingFocusPending=false;
+    });
     window.addEventListener("pagehide",()=>{tick();saveRound();});
     setInterval(tick,1000);
     function restoreSelectedRound(){
