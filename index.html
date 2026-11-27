@@ -149,7 +149,7 @@
           <button type="button" class="focus-tab active" id="focus-main" role="tab" aria-selected="true">Main Trainer</button>
           <button type="button" class="focus-tab" id="focus-difficult" role="tab" aria-selected="false">Difficult Words <span class="focus-number" id="difficult-count">0</span></button>
         </div>
-        <div class="session-heading"><span class="mode-tag" id="focus-label">DAILY PRACTICE</span><span class="small-count">30 questions per round</span></div><div class="daily-bar"><div><strong id="daily-clock">00:00 / 60:00</strong><div id="daily-status">Active study time today</div></div><button class="btn alt" id="pause-button" type="button">Pause</button></div>
+        <div class="session-heading"><span class="mode-tag" id="focus-label">DAILY PRACTICE</span><span class="small-count" id="round-description">30 questions per round</span></div><div class="daily-bar"><div><strong id="daily-clock">00:00 / 60:00</strong><div id="daily-status">Active study time today</div></div><button class="btn alt" id="pause-button" type="button">Pause</button></div>
         <div class="panel-pad">
           <div class="quiz-top"><div><h2 class="mode-title" id="mode-title">Smart Article Practice</h2><p class="mode-desc" id="mode-desc">New nouns first, then missed and due-review words. No pointless repeats.</p></div><span class="small-count" id="question-count">1 / 30</span></div>
           <div class="progress-track" role="progressbar" aria-label="Session progress" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" id="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
@@ -642,6 +642,7 @@
       }
       $("difficult-count").textContent=String(difficultWords().length);
       $("focus-label").textContent=focusMode==="difficult"?"FOCUSED REVIEW":"DAILY PRACTICE";
+      $("round-description").textContent=focusMode==="difficult"?"One pass per flagged noun · max 30":"30 questions per round";
       $("mode-title").textContent=focusMode==="difficult"?"Difficult Words Trainer":"Smart Article Practice";
       $("mode-desc").textContent=focusMode==="difficult"?
         "Only nouns you missed at least four times consecutively. They still appear in Main Trainer.":
