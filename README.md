@@ -11,6 +11,19 @@ A free, mobile-friendly, silent German noun-article trainer, hosted with GitHub 
 - The progress dashboard displays counts out of 100 nouns per selected set; mastery requirements adjust dynamically when a noun enters mistake-recovery mode.
 - The recovery page reports original and new noun coverage separately and exports both sets together.
 
+## Difficult Words — focused review
+
+A **Difficult Words** tab sits beside **Main Trainer** for each vocabulary set (1–100 or 101–200).
+
+- A noun is flagged only after **four wrong answers in a row** for that same noun; a revealed answer counts as a missed attempt.
+- A correct answer resets the **consecutive wrong count**, but **does not remove** an already flagged difficult noun. It remains in Difficult Words until the noun reaches its full mastery goal.
+- Mistakes and written spelling errors count toward the streak. The existing 24-hour recovery rule, credited MCQs, complete-word writing tests, and automatic 0.6s/3s feedback remain unchanged.
+- Flagged nouns **still appear in Main Trainer** and can also be practised separately in Difficult Words.
+- A focused review round presents **each currently flagged noun once** (up to 30) to avoid repetitive drilling of the same noun. Start another focused round whenever you choose.
+- Each selected 100-word set has its own flagged-word count, focused round and recent-word history, while the **60-minute daily limit remains shared**.
+- The incorrect-answer streak and difficult flag are saved in each noun’s existing `artikel-studio-v2` record, so other learning history is preserved. If cloud sync is activated, the updated word records are included in syncing.
+- **Historical limitation:** previous versions stored total wrong answers, not their chronological order. Four prior *total* mistakes cannot reliably establish four **consecutive** mistakes. Streak tracking begins with answers made after this update.
+
 ## Daily study
 
 - **Study for up to 60 minutes per calendar day.** The on-screen timer tracks active time while the quiz is visible; it pauses when the page is hidden, when you press Pause, after two minutes of inactivity, or between rounds. Unused minutes remain available later that day.
