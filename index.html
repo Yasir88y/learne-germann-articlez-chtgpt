@@ -45,6 +45,12 @@
     .cloudform input{min-width:200px;border:1px solid #dbe3e7;border-radius:10px;padding:10px 12px;font-size:14px}
     .cloudform button{padding:10px 13px;font-size:12px}
     .cloudbar a{font-size:12px;color:#28665c}
+    .focus-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 24px;border-bottom:1px solid var(--line);background:#fafcfc}
+    .focus-tab{border:1px solid transparent;background:transparent;border-radius:11px;padding:12px 10px;color:#617286;font-weight:800;font-size:14px;display:flex;gap:8px;align-items:center;justify-content:center}
+    .focus-tab.active{color:#16594f;background:#e8f4ef;border-color:#d5e9e2}
+    .focus-number{font-size:12px;background:#e5e9ed;color:#536477;border-radius:20px;padding:2px 8px;font-variant-numeric:tabular-nums}
+    .focus-tab.active .focus-number{color:#16594f;background:#cbe7db}
+    .focus-tab:focus-visible{outline:3px solid #89c4b6}
     .deckbar{padding:16px 24px;background:#fff;border-bottom:1px solid var(--line)}
     .deck-heading{display:block;font-size:12px;font-weight:750;color:#607589;margin-bottom:9px}
     .deck-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -95,9 +101,9 @@
     .footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:28px;color:#758496;font-size:12px}
     .link-button{background:none;border:0;text-decoration:underline;color:#647585;padding:4px}
     [hidden]{display:none!important}
-    @media(max-width:780px){.deckbar{padding:14px 18px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.shell{padding:16px 14px 40px}.hero{padding:24px}.hero-mark{display:none}.panel-pad{padding:20px}.stats{gap:9px}.stat{padding:12px}.stat .num{font-size:23px}.hero h1{font-size:29px}}
+    @media(max-width:780px){.focus-tabs{padding:9px 18px}.deckbar{padding:14px 18px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.shell{padding:16px 14px 40px}.hero{padding:24px}.hero-mark{display:none}.panel-pad{padding:20px}.stats{gap:9px}.stat{padding:12px}.stat .num{font-size:23px}.hero h1{font-size:29px}}
     @media(max-width:440px){.chip{display:none}.session-heading{padding:13px 18px;gap:8px}.session-heading .small-count{font-size:11px}.noun-card{min-height:205px}.actions .btn{padding:12px 15px}.stats{gap:8px}.stat{padding:11px 10px}.stat .lab{font-size:11px}}
-    @media(max-width:360px){.type-row{flex-direction:column}.type-row .btn{width:100%}.deckbar{padding:12px 14px}.deck-choice{font-size:13px;padding:9px 11px}.deck-choice.active{padding:8px 10px}.shell{padding:12px 10px 32px}.hero{padding:21px}.panel-pad{padding:16px}.session-heading{padding:12px 14px}.mode-tag{font-size:9px;padding:6px 7px}.noun-card{min-height:190px;padding:16px}.stat{padding:10px 7px}.stat .num{font-size:21px}.choices{gap:7px}.choice{padding:15px 3px}}
+    @media(max-width:360px){.focus-tabs{padding:8px 12px;gap:5px}.focus-tab{font-size:12px;padding:11px 5px;gap:4px}.type-row{flex-direction:column}.type-row .btn{width:100%}.deckbar{padding:12px 14px}.deck-choice{font-size:13px;padding:9px 11px}.deck-choice.active{padding:8px 10px}.shell{padding:12px 10px 32px}.hero{padding:21px}.panel-pad{padding:16px}.session-heading{padding:12px 14px}.mode-tag{font-size:9px;padding:6px 7px}.noun-card{min-height:190px;padding:16px}.stat{padding:10px 7px}.stat .num{font-size:21px}.choices{gap:7px}.choice{padding:15px 3px}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
   </style>
 </head>
@@ -139,7 +145,11 @@
             <button type="button" class="deck-choice" id="deck-old" aria-pressed="false">1–100 <small>Original words</small></button>
           </div>
         </div>
-        <div class="session-heading"><span class="mode-tag">DAILY PRACTICE</span><span class="small-count">30 questions per round</span></div><div class="daily-bar"><div><strong id="daily-clock">00:00 / 60:00</strong><div id="daily-status">Active study time today</div></div><button class="btn alt" id="pause-button" type="button">Pause</button></div>
+        <div class="focus-tabs" role="tablist" aria-label="Practice mode">
+          <button type="button" class="focus-tab active" id="focus-main" role="tab" aria-selected="true">Main Trainer</button>
+          <button type="button" class="focus-tab" id="focus-difficult" role="tab" aria-selected="false">Difficult Words <span class="focus-number" id="difficult-count">0</span></button>
+        </div>
+        <div class="session-heading"><span class="mode-tag" id="focus-label">DAILY PRACTICE</span><span class="small-count">30 questions per round</span></div><div class="daily-bar"><div><strong id="daily-clock">00:00 / 60:00</strong><div id="daily-status">Active study time today</div></div><button class="btn alt" id="pause-button" type="button">Pause</button></div>
         <div class="panel-pad">
           <div class="quiz-top"><div><h2 class="mode-title" id="mode-title">Smart Article Practice</h2><p class="mode-desc" id="mode-desc">New nouns first, then missed and due-review words. No pointless repeats.</p></div><span class="small-count" id="question-count">1 / 30</span></div>
           <div class="progress-track" role="progressbar" aria-label="Session progress" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" id="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
@@ -165,7 +175,7 @@
             <div class="feedback" id="feedback" aria-live="polite" hidden><strong id="feedback-title"></strong><p id="feedback-desc"></p></div>
             <div class="actions"><span class="subtle" id="session-score">0 correct without hints</span><span class="subtle" id="advance-note" aria-live="polite"></span></div>
           </div>
-          <div class="empty" id="empty" hidden><h3 id="empty-title">All done</h3><p id="empty-message"></p><button class="btn" id="restart">Start another session</button></div><div class="rules-note">A noun normally needs <strong>3 correct article choices + 2 correctly written complete phrases (article + noun)</strong>. Any incorrect answer (including misspelling) or revealed answer resets that noun’s mastery steps. Recovery then requires <strong>1 correct MCQ, followed at least 24 hours later by 1 correct MCQ + 2 correct written answers</strong>. The rest of your learning history stays saved.</div>
+          <div class="empty" id="empty" hidden><h3 id="empty-title">All done</h3><p id="empty-message"></p><button class="btn" id="restart">Start another session</button></div><div class="rules-note">A noun normally needs <strong>3 correct article choices + 2 correctly written complete phrases (article + noun)</strong>. After four consecutive misses, it enters the Difficult Words tab and stays there until mastered. Any incorrect answer (including misspelling) or revealed answer resets that noun’s mastery steps. Recovery then requires <strong>1 correct MCQ, followed at least 24 hours later by 1 correct MCQ + 2 correct written answers</strong>. The rest of your learning history stays saved.</div>
         </div>
       </section>
 
@@ -309,11 +319,19 @@
 
     // New vocabulary is the default; original records remain on their original IDs 0-99.
     const DECK_KEY="artikel-studio-active-deck-v1";
+    const FOCUS_KEY="artikel-studio-focus-mode-v1";
     let deck=localStorage.getItem(DECK_KEY)==="old"?"old":"new";
+    let focusMode=localStorage.getItem(FOCUS_KEY)==="difficult"?"difficult":"main";
     const deckWords=()=>deck==="new"?words.slice(100,200):words.slice(0,100);
     const inDeck=w=>deck==="new"?w.id>=100&&w.id<200:w.id<100;
-    const roundKey=()=>deck==="new"?"artikel-studio-round-series02-v1":"artikel-studio-round-v1";
-    const recentKey=()=>deck==="new"?"artikel-studio-recent-series02-v1":"artikel-studio-recent-v1";
+    const roundKey=()=>{
+      if(focusMode==="difficult")return "artikel-studio-round-difficult-"+deck+"-v1";
+      return deck==="new"?"artikel-studio-round-series02-v1":"artikel-studio-round-v1";
+    };
+    const recentKey=()=>{
+      if(focusMode==="difficult")return "artikel-studio-recent-difficult-"+deck+"-v1";
+      return deck==="new"?"artikel-studio-recent-series02-v1":"artikel-studio-recent-v1";
+    };
 
     // The v2 mastery model counts only correct answers with a known question format.
     // Legacy attempts/mistakes are retained, but legacy correct answers cannot count
@@ -365,7 +383,7 @@
     function saveDaily(){try{localStorage.setItem(DAILY_KEY,JSON.stringify(daily));}catch(_){}}
     function saveRound(){
       try{localStorage.setItem(roundKey(),JSON.stringify({
-        day:dayKey(),deck,completedCount,roundCorrect,seenIds:[...seenThisSession],
+        day:dayKey(),deck,focusMode,completedCount,roundCorrect,seenIds:[...seenThisSession],
         retries:[...retryAt],currentId:current?current.id:null,currentMode
       }));}catch(_){}
     }
@@ -426,11 +444,13 @@
     }
     function record(id) {
       const p = progress[id];
-      if (!p || typeof p !== "object") return {seen:0,correct:0,wrong:0,successes:[],lastWrongAt:0,recovery:null};
+      if (!p || typeof p !== "object") return {seen:0,correct:0,wrong:0,successes:[],lastWrongAt:0,recovery:null,wrongStreak:0,difficult:false};
       return {
         seen: Number(p.seen) || 0,
         correct: Number(p.correct) || 0,
         wrong: Number(p.wrong) || 0,
+        wrongStreak: Math.max(0,Number(p.wrongStreak)||0),
+        difficult: p.difficult===true,
         successes: Array.isArray(p.successes) ? p.successes.filter(x=>x && ["choice","type","write"].includes(x.mode) && Number.isFinite(Number(x.at))) : [],
         lastWrongAt: Number(p.lastWrongAt) || 0,
         updatedAt: Number(p.updatedAt)||0,
@@ -461,6 +481,11 @@
          qualifyingSuccesses(p).slice(1).every(x=>Number(x.at)>=recoveryFirstAt(p)+RECOVERY_WAIT)));
     }
     function isWeak(w) { return record(w.id).wrong > 0 && !isMastered(w); }
+    // Enter this focused deck after four consecutive incorrect responses.
+    // Remain flagged until mastery; a single correct response does not erase difficulty.
+    function isDifficult(w){return record(w.id).difficult===true&&!isMastered(w);}
+    function difficultWords(){return deckWords().filter(isDifficult);}
+
     const SAFETY_KEY = "artikel-studio-safety-copy-v1";
     function totalAttempts(data){
       if(!data||typeof data!=="object"||Array.isArray(data))return 0;
@@ -535,7 +560,7 @@
       return shuffle(pool)[0];
     }
     function chooseWord() {
-      const unmastered=deckWords().filter(w=>!isMastered(w));
+      const unmastered=(focusMode==="difficult"?difficultWords():deckWords().filter(w=>!isMastered(w)));
       if(!unmastered.length)return null;
       const neverSeen=unmastered.filter(w=>record(w.id).seen===0);
       const readyRetry=unmastered.filter(w=>retryAt.has(w.id)&&retryAt.get(w.id)<=completedCount);
@@ -580,6 +605,7 @@
       $("stat-steps").innerHTML=milestones+'<span style="color:#93a1af;font-size:15px">/'+required+'</span>';
       $("stat-accuracy").textContent=tried?Math.round((right/tried)*100)+"%":"—";
       $("stat-review").innerHTML=deckWords().filter(w=>record(w.id).seen>0).length+'<span style="color:#93a1af;font-size:15px">/100</span>';
+      $("difficult-count").textContent=String(difficultWords().length);
       $("progress-explainer").textContent=tried?
         right+" correct and "+wrong+" incorrect answers recorded ("+tried+" total). "+
         (previousArticleOnly?previousArticleOnly+" earlier article-only typing credits are preserved in history; the new writing requirement needs the complete German phrase. ":"")+
@@ -601,9 +627,19 @@
         btn.classList.toggle("active",deck===key);
         btn.setAttribute("aria-pressed",String(deck===key));
       }
-      $("mode-desc").textContent=deck==="new"?
-        "Words 101–200 from your new PDF. New nouns first, then mistake reviews.":
-        "Your original 1–100 nouns. Earlier mastery and answers are preserved.";
+      for(const key of ["main","difficult"]){
+        const btn=$("focus-"+key),active=focusMode===key;
+        btn.classList.toggle("active",active);
+        btn.setAttribute("aria-selected",String(active));
+      }
+      $("difficult-count").textContent=String(difficultWords().length);
+      $("focus-label").textContent=focusMode==="difficult"?"FOCUSED REVIEW":"DAILY PRACTICE";
+      $("mode-title").textContent=focusMode==="difficult"?"Difficult Words Trainer":"Smart Article Practice";
+      $("mode-desc").textContent=focusMode==="difficult"?
+        "Only nouns you missed at least four times consecutively. They still appear in Main Trainer.":
+        (deck==="new"?
+        "Words 101–200. Unseen nouns first, with difficult words and mistakes returning for review.":
+        "Your original 1–100 nouns. Earlier mastery, mistakes and answers remain saved.");
     }
     function render() {
       cancelAdvance();
@@ -619,12 +655,15 @@
       $("progress-track").setAttribute("aria-valuemax",String(SESSION_LIMIT));
       $("progress-track").setAttribute("aria-valuenow",String(completedCount));
       if (finished) {
-        $("empty-title").textContent=daily.ms>=DAILY_MAX?"Your daily hour is complete!":daily.paused?"Practice paused":completedCount>=SESSION_LIMIT?"Round complete!":"All 100 words mastered!";
-        $("empty-message").textContent=completedCount+" questions completed · "+roundCorrect+" correct. "+(daily.ms>=DAILY_MAX?"All progress is saved; return tomorrow.":daily.paused?"Your remaining study time and progress are saved.":describeWait());
+        const noDifficult=focusMode==="difficult"&&difficultWords().length===0;
+        $("empty-title").textContent=daily.ms>=DAILY_MAX?"Your daily hour is complete!":daily.paused?"Practice paused":completedCount>=SESSION_LIMIT?"Round complete!":noDifficult?"No difficult words yet":"All 100 words mastered!";
+        $("empty-message").textContent=noDifficult&&daily.ms<DAILY_MAX&&!daily.paused?
+          "A noun enters Difficult Words after four wrong answers in a row. Once flagged, it stays here until mastered. Past records only stored total errors, so the new streak starts from now.":
+          completedCount+" questions completed · "+roundCorrect+" correct. "+(daily.ms>=DAILY_MAX?"All progress is saved; return tomorrow.":daily.paused?"Your remaining study time and progress are saved.":describeWait());
         const allMastered=deckWords().every(isMastered);
         const hasDue=deckWords().some(w=>!isMastered(w));
-        $("restart").textContent=allMastered?"All mastered":daily.ms>=DAILY_MAX?"Come back tomorrow":daily.paused?"Resume practice":"Start another round";
-        $("restart").disabled=allMastered||daily.ms>=DAILY_MAX;
+        $("restart").textContent=noDifficult?"Go to Main Trainer":allMastered?"All mastered":daily.ms>=DAILY_MAX?"Come back tomorrow":daily.paused?"Resume practice":"Start another round";
+        $("restart").disabled=(!noDifficult&&allMastered)||daily.ms>=DAILY_MAX;
         saveRound();showClock();updateStats();return;
       }
       answered=false;
@@ -687,6 +726,7 @@
       p.seen++;
       if(correct){
         p.correct++;
+        p.wrongStreak=0;
         // Recovery requires its first MCQ before any other successes can count.
         if(canCredit(w)){
           p.successes.push({mode:currentMode==="type"?"write":"choice",at:Date.now()});
@@ -696,6 +736,8 @@
         retryAt.delete(w.id);
       }else{
         p.wrong++;p.lastWrongAt=Date.now();
+        p.wrongStreak=(Number(p.wrongStreak)||0)+1;
+        if(p.wrongStreak>=4)p.difficult=true;
         // An incorrect response or revealed hint resets ALL prior mastery credits,
         // not the historical attempt statistics (which remain for review).
         // Retain old article-only typing credits as historical records; reset
@@ -705,6 +747,7 @@
         // Bring this difficult word back after a few intervening questions.
         retryAt.set(w.id,completedCount+4);
       }
+      if(isMastered(w))p.difficult=false;
       p.updatedAt=Date.now();
       progress[w.id]=p;saved();
       recentWords.push(w.id);
@@ -726,7 +769,8 @@
       $("feedback-desc").textContent=writingFeedback+explain(w)+(isMastered(w)?
         " Mastered!":correct?
         " Answer saved. Mastery credit only counts at the required interval.":
-        " Mastery steps reset for this noun. Recovery: 1 correct MCQ, then after 24 hours 1 correct MCQ + 2 written answers.");
+        " Mastery steps reset for this noun. Recovery: 1 correct MCQ, then after 24 hours 1 correct MCQ + 2 written answers.")+
+        (!correct&&p.wrongStreak>=4?" Added to Difficult Words after "+p.wrongStreak+" consecutive misses.":"");
       $("reveal").hidden=true;
       $("session-score").textContent=roundCorrect+" correct this session";
       document.querySelectorAll(".choice").forEach(b=>{
@@ -764,7 +808,7 @@
         markActivity();
       });
     });
-    $("restart").addEventListener("click",()=>{markActivity();if(daily.paused){daily.paused=false;saveDaily();render();}else startSession();});
+    $("restart").addEventListener("click",()=>{markActivity();if(focusMode==="difficult"&&!difficultWords().length){switchFocus("main");return;}if(daily.paused){daily.paused=false;saveDaily();render();}else startSession();});
     $("pause-button").addEventListener("click",()=>{tick();markActivity();if(daily.ms>=DAILY_MAX)return;daily.paused=!daily.paused;cancelAdvance();saveDaily();render();});
     $("reset").addEventListener("click",()=>{
       if(window.ArtikelCloud&&window.ArtikelCloud.signedIn){alert("To protect your cloud history, sign out before resetting local progress. Export a backup first.");return;}
@@ -795,7 +839,7 @@
         seenThisSession=new Set(Array.isArray(last.seenIds)?last.seenIds.filter(id=>words[id]&&inDeck(words[id])):[]);
         retryAt=new Map(Array.isArray(last.retries)?last.retries.filter(x=>Array.isArray(x)&&words[x[0]]&&inDeck(words[x[0]])):[]);
         const id=Number(last.currentId);
-        if(last.currentId!==null&&Number.isInteger(id)&&words[id]&&inDeck(words[id])&&!isMastered(words[id])){
+        if(last.currentId!==null&&Number.isInteger(id)&&words[id]&&inDeck(words[id])&&!isMastered(words[id])&&(focusMode!=="difficult"||isDifficult(words[id]))){
           current=words[id];currentMode=last.currentMode==="type"?"type":"choice";
         }
       }
@@ -809,6 +853,17 @@
       recentWords=Array.isArray(prevRecent)?prevRecent.filter(id=>words[id]&&inDeck(words[id])).slice(-RECENT_WINDOW):[];
       restoreSelectedRound();updateStats();render();
     }
+    function switchFocus(next){
+      if(next===focusMode||(next!=="main"&&next!=="difficult"))return;
+      tick();cancelAdvance();saveRound();saveRecent();
+      focusMode=next;
+      try{localStorage.setItem(FOCUS_KEY,focusMode);}catch(_){}
+      const previous=stored(recentKey());
+      recentWords=Array.isArray(previous)?previous.filter(id=>words[id]&&inDeck(words[id])).slice(-RECENT_WINDOW):[];
+      restoreSelectedRound();updateStats();render();
+    }
+    $("focus-main").addEventListener("click",()=>switchFocus("main"));
+    $("focus-difficult").addEventListener("click",()=>switchFocus("difficult"));
     $("deck-new").addEventListener("click",()=>switchDeck("new"));
     $("deck-old").addEventListener("click",()=>switchDeck("old"));
     restoreSelectedRound();
