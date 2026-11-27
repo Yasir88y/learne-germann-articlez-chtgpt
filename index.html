@@ -560,7 +560,15 @@
       return shuffle(pool)[0];
     }
     function chooseWord() {
-      const unmastered=(focusMode==="difficult"?difficultWords():deckWords().filter(w=>!isMastered(w)));
+      // Focused review is a short pass: show each flagged word at most once
+      // per round, rather than cycling one difficult noun 30 times in a row.
+      if(focusMode==="difficult"){
+        const awaiting=difficultWords().filter(w=>!seenThisSession.has(w.id));
+        if(!awaiting.length)return null;
+        const due=awaiting.filter(canCredit);
+        return pickBalanced(due.length?due:awaiting);
+      }
+      const unmastered=deckWords().filter(w=>!isMastered(w));
       if(!unmastered.length)return null;
       const neverSeen=unmastered.filter(w=>record(w.id).seen===0);
       const readyRetry=unmastered.filter(w=>retryAt.has(w.id)&&retryAt.get(w.id)<=completedCount);
@@ -656,13 +664,16 @@
       $("progress-track").setAttribute("aria-valuenow",String(completedCount));
       if (finished) {
         const noDifficult=focusMode==="difficult"&&difficultWords().length===0;
-        $("empty-title").textContent=daily.ms>=DAILY_MAX?"Your daily hour is complete!":daily.paused?"Practice paused":completedCount>=SESSION_LIMIT?"Round complete!":noDifficult?"No difficult words yet":"All 100 words mastered!";
+        const reviewedDifficult=focusMode==="difficult"&&!noDifficult&&!current&&completedCount<SESSION_LIMIT;
+        $("empty-title").textContent=daily.ms>=DAILY_MAX?"Your daily hour is complete!":daily.paused?"Practice paused":noDifficult?"No difficult words yet":reviewedDifficult?"Focused review complete":completedCount>=SESSION_LIMIT?"Round complete!":"All 100 words mastered!";
         $("empty-message").textContent=noDifficult&&daily.ms<DAILY_MAX&&!daily.paused?
           "A noun enters Difficult Words after four wrong answers in a row. Once flagged, it stays here until mastered. Past records only stored total errors, so the new streak starts from now.":
+          reviewedDifficult?
+          "You reviewed "+completedCount+" difficult "+(completedCount===1?"noun":"nouns")+" this round. Each appears once per focused round to avoid excessive repeats. Return later or start another round if you want more practice.":
           completedCount+" questions completed · "+roundCorrect+" correct. "+(daily.ms>=DAILY_MAX?"All progress is saved; return tomorrow.":daily.paused?"Your remaining study time and progress are saved.":describeWait());
         const allMastered=deckWords().every(isMastered);
         const hasDue=deckWords().some(w=>!isMastered(w));
-        $("restart").textContent=noDifficult?"Go to Main Trainer":allMastered?"All mastered":daily.ms>=DAILY_MAX?"Come back tomorrow":daily.paused?"Resume practice":"Start another round";
+        $("restart").textContent=noDifficult?"Go to Main Trainer":allMastered?"All mastered":daily.ms>=DAILY_MAX?"Come back tomorrow":daily.paused?"Resume practice":reviewedDifficult?"Review again":"Start another round";
         $("restart").disabled=(!noDifficult&&allMastered)||daily.ms>=DAILY_MAX;
         saveRound();showClock();updateStats();return;
       }
@@ -682,7 +693,7 @@
           " · Recovery: final steps unlock 24h after first MCQ":
           " · Recovery: second MCQ + 2 written"):
         " · Recovery: first correct MCQ required"):"";
-      $("word-progress").textContent=(p.seen===0?"NEW NOUN · ":"")+
+      $("word-progress").textContent=(isDifficult(current)?"DIFFICULT WORD · ":"")+(p.seen===0?"NEW NOUN · ":"")+
         c.choice+"/"+t.choice+" choices · "+c.type+"/"+t.type+" written correct"+
         recoveryNote+(canCredit(current)?" · Credit available":" · Extra practice");
       $("reveal").hidden=false;$("reveal").disabled=false;
